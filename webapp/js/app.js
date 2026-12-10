@@ -45,6 +45,9 @@ const stripEmoji = (s) => s.replace(/^[^\p{L}\p{N}]+/u, "");
 const money = (n) => (S.lang === "am" ? `${n.toLocaleString("en-US")} ብር` : `${n.toLocaleString("en-US")} ETB`);
 const pkgs = (svc) => S.cfg.packages.filter((p) => p.service === svc);
 const pkg = (id) => S.cfg.packages.find((p) => p.id === id);
+const formVariant = (form, packageId) => Object.entries(form.variants || {})
+  .find(([, variant]) => variant.package_ids.includes(packageId)) || [];
+const bookingSteps = (form, packageId) => formVariant(form, packageId)[1]?.steps || form.steps;
 const buzz = () => { try { tg?.HapticFeedback?.impactOccurred("light"); } catch { /* old client */ } };
 const nav = (path) => { location.hash = "#/" + path; };
 
@@ -186,28 +189,34 @@ const saveDraft = () => {
   try { tg?.enableClosingConfirmation?.(); } catch { /* old client */ }
 };
 
-function fieldHtml(f) {
+function fieldHtml(f, variantName) {
   const v = S.form.values, err = S.form.errors[f.id];
+  const label = f.label_by_variant?.[variantName] || f.label;
+  const options = f.options_by_variant?.[variantName] || f.options;
   const hint = f.hint ? `<span class="hint">${esc(f.hint[S.lang])}</span>` : "";
   let body = "";
   if (["text", "phone", "username"].includes(f.type)) {
     const mode = f.type === "phone" ? 'type="tel" inputmode="tel" placeholder="09XX XXX XXX"' : f.type === "username" ? 'type="text" placeholder="@username" autocapitalize="none"' : 'type="text"';
-    body = `<input ${mode} data-f="${f.id}" value="${esc(v[f.id] || "")}" autocomplete="${f.id === "name" ? "name" : "off"}" maxlength="80">`;
+    body = `<input ${mode} data-f="${f.id}" value="${esc(v[f.id] || "")}" autocomplete="${f.id === "name" ? "name" : "off"}" maxlength="${f.max_length || 80}">`;
   } else if (f.type === "textarea") {
-    body = `<textarea data-f="${f.id}" maxlength="400">${esc(v[f.id] || "")}</textarea>`;
+    body = `<textarea data-f="${f.id}" maxlength="${f.max_length || 400}">${esc(v[f.id] || "")}</textarea>`;
   } else if (f.type === "choice") {
-    body = `<div class="chips">${f.options.map((o) => `<button type="button" class="chip ${v[f.id] === o.v ? "on" : ""}" data-act="chip" data-f="${f.id}" data-v="${esc(o.v)}">${esc(o[S.lang])}</button>`).join("")}</div>`;
+    body = `<div class="chips">${options.map((o) => `<button type="button" class="chip ${v[f.id] === o.v ? "on" : ""}" data-act="chip" data-f="${f.id}" data-v="${esc(o.v)}">${esc(o[S.lang])}</button>`).join("")}</div>`;
   } else if (f.type === "package") {
-    body = `<div class="opts">${pkgs(S.form.svc).map((p) => `<button type="button" class="opt ${v.package === p.id ? "on" : ""}" data-act="opt" data-v="${p.id}"><span class="dot"></span><span>${esc(p.title[S.lang])}</span><span class="p">${money(p.price)}</span></button>`).join("")}</div>`;
+    const [, variant] = formVariant(S.cfg.forms[S.form.svc], v.package);
+    const packages = variant ? pkgs(S.form.svc).filter((p) => variant.package_ids.includes(p.id)) : pkgs(S.form.svc);
+    body = `<div class="opts">${packages.map((p) => `<button type="button" class="opt ${v.package === p.id ? "on" : ""}" data-act="opt" data-v="${p.id}"><span class="dot"></span><span>${esc(p.title[S.lang])}</span><span class="p">${money(p.price)}</span></button>`).join("")}</div>`;
   } else if (f.type === "datetime") body = `<div id="dtbox"></div>`;
-  return `<div class="field${err ? " bad" : ""}" data-field="${f.id}"><span class="lbl">${esc(f.label[S.lang])}</span>${hint}${body}<div class="err">${esc(err || "")}</div></div>`;
+  return `<div class="field${err ? " bad" : ""}" data-field="${f.id}"><span class="lbl">${esc(label[S.lang])}</span>${hint}${body}<div class="err">${esc(err || "")}</div></div>`;
 }
 
 function screenBooking(svc, pkgId, step) {
   startForm(svc, pkgId);
   const form = S.cfg.forms[svc];
+  const [variantName] = formVariant(form, pkgId);
+  const steps = bookingSteps(form, pkgId);
   const stepper = `<div class="steps">${[t("s1"), t("s2"), t("s3")].map((l, i) => `<div class="${i < step ? "on" : ""}"><i></i>${esc(l)}</div>`).join("")}</div>`;
-  const inner = step < 3 ? form.steps[step - 1].map((id) => fieldHtml(form.fields.find((f) => f.id === id))).join("") : paymentHtml(svc);
+  const inner = step < 3 ? steps[step - 1].map((id) => fieldHtml(form.fields.find((f) => f.id === id), variantName)).join("") : paymentHtml(svc);
   const back = step > 1 ? `<button class="btn" data-act="prev">${t("back")}</button>` : "";
   const next = step < 3 ? `<button class="btn primary" data-act="next">${t("next")}</button>`
     : `<button class="btn primary" data-act="submit" ${S.form.sending ? "disabled" : ""}>${S.form.sending ? t("sending") : t("submit")}</button>`;
@@ -256,6 +265,7 @@ const PHONE_ET = /^(?:\+?251|0)?([79]\d{8})$/;
 const phoneOk = (raw) => { const s = (raw || "").replace(/[\s\-().]/g, ""); return PHONE_ET.test(s) || /^\+?\d{8,15}$/.test(s); };
 function validateFields(ids) {
   const form = S.cfg.forms[S.form.svc], v = S.form.values, errs = {};
+  const [variantName] = formVariant(form, v.package);
   for (const id of ids) {
     const f = form.fields.find((x) => x.id === id), val = (v[id] ?? "").toString().trim();
     if (f.type === "datetime") {
@@ -264,7 +274,10 @@ function validateFields(ids) {
       const g = E.toGregorian(+d.year, +d.month, +d.day), n = new Date();
       if (g < new Date(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()))) errs[id] = t("past");
     } else if (f.type === "package") { if (!pkg(v.package)) errs[id] = t("needpkg"); }
-    else if (f.type === "choice") { if (!val) errs[id] = t("req"); }
+    else if (f.type === "choice") {
+      const options = f.options_by_variant?.[variantName] || f.options;
+      if (!val || !options.some((o) => o.v === val)) errs[id] = t("req");
+    }
     else if (f.type === "phone") { if (!val && !f.optional) errs[id] = t("req"); else if (val && !phoneOk(val)) errs[id] = t("badphone"); }
     else if (f.type === "username") { if (val && !/^@?[A-Za-z0-9_]{3,32}$/.test(val.replace("https://t.me/", ""))) errs[id] = t("baduser"); }
     else if (val.length < (f.type === "textarea" ? 3 : 2)) errs[id] = t("req");
@@ -323,17 +336,20 @@ async function compress(file) {
   return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("blob"))), "image/jpeg", 0.82));
 }
 const gotoStep = (step) => nav(`book/${S.form.svc}/${S.form.values.package}/${step}`);
-const stepWith = (form, errs) => form.steps.findIndex((ids) => ids.some((id) => errs[id])) + 1 || 3;
+const stepWith = (steps, errs) => steps.findIndex((ids) => ids.some((id) => errs[id])) + 1 || 3;
 
 async function submit() {
   const f = S.form, form = S.cfg.forms[f.svc];
-  const errs = validateFields(form.steps.flat());
-  if (Object.keys(errs).length) { S.form.errors = errs; toast(t("fixfields"), true); return gotoStep(stepWith(form, errs)); }
+  const steps = bookingSteps(form, f.values.package);
+  const errs = validateFields(steps.flat());
+  if (Object.keys(errs).length) { S.form.errors = errs; toast(t("fixfields"), true); return gotoStep(stepWith(steps, errs)); }
   if (!f.file) return showErrors({ screenshot: t("needshot") });
   f.sending = true; render(true);
   const v = f.values, d = v.date;
   const payload = { service: f.svc, package: v.package, name: v.name, phone: v.phone, username: v.username || "", alt_phone: v.alt_phone || "",
-    address: v.address, gender: v.gender || null, house: v.house || null, lang: S.lang,
+    address: v.address || "", gender: v.gender || null, house: v.house || null,
+    hospital_name: v.hospital_name || "", hospital_address: v.hospital_address || "",
+    decoration_for: v.decoration_for || null, hospital_permission: v.hospital_permission || null, lang: S.lang,
     date: { day: +d.day, month: +d.month, year: +d.year, hour: +d.hour, period: d.period } };
   try {
     const r = await api.submitBooking(payload, f.file);
@@ -351,7 +367,7 @@ async function submit() {
     if (e.status === 422 && b.errors) {
       const m = { phone: t("badphone"), alt_phone: t("badphone"), username: t("baduser"), date: b.errors.date === "past" ? t("past") : t("baddate"), package: t("needpkg"), screenshot: t("needshot") };
       f.errors = Object.fromEntries(Object.keys(b.errors).map((k) => [k, m[k] || t("req")]));
-      return gotoStep(stepWith(form, f.errors));
+      return gotoStep(stepWith(bookingSteps(form, f.values.package), f.errors));
     }
     toast(e.status === 429 ? t("rate") : e.status === 502 ? t("delivery") : t("failed"), true);
     render(true);
@@ -377,7 +393,8 @@ document.addEventListener("click", async (e) => {
   if (act === "opt") { S.form.values.package = el.dataset.v; delete S.form.errors.package; saveDraft(); history.replaceState(null, "", `#/book/${S.form.svc}/${el.dataset.v}/${curStep()}`); return render(true); }
   if (act === "prev") return gotoStep(curStep() - 1);
   if (act === "next") {
-    const errs = validateFields(S.cfg.forms[S.form.svc].steps[curStep() - 1]);
+    const form = S.cfg.forms[S.form.svc];
+    const errs = validateFields(bookingSteps(form, S.form.values.package)[curStep() - 1]);
     if (Object.keys(errs).length) return showErrors(errs);
     S.form.errors = {}; return gotoStep(curStep() + 1);
   }

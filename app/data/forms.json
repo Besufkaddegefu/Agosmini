@@ -26,6 +26,12 @@
           "en": "Gender of the Newborn",
           "am": "የሕፃኑ ጾታ"
         },
+        "label_by_variant": {
+          "hospital": {
+            "en": "Is it a boy or a girl?",
+            "am": "ወንድ ነው ወይስ ሴት?"
+          }
+        },
         "options": [
           {
             "v": "Male",
@@ -42,7 +48,21 @@
             "en": "Not Sure",
             "am": "እርግጠኛ አይደለሁም"
           }
-        ]
+        ],
+        "options_by_variant": {
+          "hospital": [
+            {
+              "v": "Male",
+              "en": "Boy",
+              "am": "ወንድ"
+            },
+            {
+              "v": "Female",
+              "en": "Girl",
+              "am": "ሴት"
+            }
+          ]
+        }
       },
       {
         "id": "phone",
@@ -50,6 +70,12 @@
         "label": {
           "en": "Client Phone Number",
           "am": "የደንበኛ ስልክ ቁጥር"
+        },
+        "label_by_variant": {
+          "hospital": {
+            "en": "Phone Number",
+            "am": "ስልክ ቁጥር"
+          }
         }
       },
       {
@@ -68,6 +94,12 @@
         "label": {
           "en": "Alternative Phone Number",
           "am": "አማራጭ የስልክ ቁጥር"
+        },
+        "label_by_variant": {
+          "hospital": {
+            "en": "Additional Phone Number (if possible)",
+            "am": "ተጨማሪ ስልክ ቁጥር (ከተቻለ)"
+          }
         }
       },
       {
@@ -119,6 +151,12 @@
         "label": {
           "en": "Select your preferred Decor Package",
           "am": "የሚፈልጉትን የዲኮር ፓኬጅ ይምረጡ"
+        },
+        "label_by_variant": {
+          "hospital": {
+            "en": "Chosen Hospital Package",
+            "am": "የተመረጠው የሆስፒታል ፓኬጅ"
+          }
         }
       },
       {
@@ -131,7 +169,81 @@
         "label": {
           "en": "Preferred Date & Time for the Decor setup",
           "am": "ዲኮሩን የሚፈልጉበት ቀን እና ሰአት"
+        },
+        "label_by_variant": {
+          "hospital": {
+            "en": "Expected Delivery Date / Date of Hospital Stay & Time",
+            "am": "የሚጠበቀው የወሊድ ቀን / የሆስፒታል ቆይታ ቀን እና ሰዓት"
+          }
         }
+      },
+      {
+        "id": "decoration_for",
+        "type": "choice",
+        "label": {
+          "en": "Is the decoration for",
+          "am": "ዲኮሩ ለምን ጊዜ ነው?"
+        },
+        "options": [
+          {
+            "v": "Before delivery",
+            "en": "Before delivery",
+            "am": "ከወሊድ በፊት"
+          },
+          {
+            "v": "After delivery",
+            "en": "After delivery",
+            "am": "ከወሊድ በኋላ"
+          },
+          {
+            "v": "Surprise decoration",
+            "en": "Surprise decoration",
+            "am": "የድንገተኛ ዲኮር"
+          }
+        ]
+      },
+      {
+        "id": "hospital_name",
+        "type": "text",
+        "label": {
+          "en": "Hospital Name",
+          "am": "የሆስፒታሉ ስም"
+        },
+        "max_length": 120
+      },
+      {
+        "id": "hospital_address",
+        "type": "textarea",
+        "label": {
+          "en": "Hospital Address",
+          "am": "የሆስፒታሉ አድራሻ"
+        },
+        "max_length": 400
+      },
+      {
+        "id": "hospital_permission",
+        "type": "choice",
+        "label": {
+          "en": "Have you confirmed that room decoration is permitted by the hospital?",
+          "am": "ሆስፒታሉ የክፍል ዲኮር እንዲደረግ ፈቃድ መስጠቱን አረጋግጠዋል?"
+        },
+        "options": [
+          {
+            "v": "Yes",
+            "en": "Yes",
+            "am": "አዎ"
+          },
+          {
+            "v": "No",
+            "en": "No",
+            "am": "አይ"
+          },
+          {
+            "v": "Pending",
+            "en": "Pending",
+            "am": "በመጠባበቅ ላይ"
+          }
+        ]
       }
     ],
     "steps": [
@@ -244,7 +356,135 @@
           ]
         ]
       ]
-    ]
+    ],
+    "variants": {
+      "hospital": {
+        "package_ids": [
+          "decor_hospital",
+          "decor_hospital_special"
+        ],
+        "steps": [
+          [
+            "name",
+            "phone",
+            "alt_phone",
+            "gender"
+          ],
+          [
+            "date",
+            "package",
+            "decoration_for",
+            "hospital_name",
+            "hospital_address",
+            "hospital_permission"
+          ]
+        ],
+        "admin_rows": [
+          [
+            "1. CLIENT INFORMATION",
+            [
+              [
+                "Full Name",
+                "name"
+              ],
+              [
+                "Baby Gender",
+                "gender"
+              ],
+              [
+                "Primary Contact",
+                "phone"
+              ],
+              [
+                "Additional Contact",
+                "alt_phone"
+              ]
+            ]
+          ],
+          [
+            "2. HOSPITAL SERVICE DETAILS",
+            [
+              [
+                "Package",
+                "package"
+              ],
+              [
+                "Expected Delivery / Hospital Stay",
+                "date"
+              ],
+              [
+                "Decoration For",
+                "decoration_for"
+              ],
+              [
+                "Hospital Name",
+                "hospital_name"
+              ],
+              [
+                "Hospital Address",
+                "hospital_address"
+              ],
+              [
+                "Hospital Permission Confirmed",
+                "hospital_permission"
+              ]
+            ]
+          ]
+        ],
+        "pdf_rows": [
+          [
+            "1. CLIENT INFORMATION",
+            [
+              [
+                "Full Name",
+                "name"
+              ],
+              [
+                "Gender of Newborn",
+                "gender"
+              ],
+              [
+                "Primary Contact Number",
+                "phone"
+              ],
+              [
+                "Additional Contact Number",
+                "alt_phone"
+              ]
+            ]
+          ],
+          [
+            "2. HOSPITAL SERVICE DETAILS",
+            [
+              [
+                "Selected Hospital Package",
+                "package"
+              ],
+              [
+                "Expected Delivery / Hospital Stay Date & Time",
+                "date"
+              ],
+              [
+                "Decoration For",
+                "decoration_for"
+              ],
+              [
+                "Hospital Name",
+                "hospital_name"
+              ],
+              [
+                "Hospital Address",
+                "hospital_address"
+              ],
+              [
+                "Hospital Permission Confirmed",
+                "hospital_permission"
+              ]
+            ]
+          ]
+        ]
+      }
+    }
   },
   "limo": {
     "prefix": "LIMO",

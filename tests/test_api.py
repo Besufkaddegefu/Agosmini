@@ -32,6 +32,9 @@ def payload(service="decor", pkg="decor_basic", **kw):
          "address": "Bole, Addis Ababa", "date": {"day": 5, "month": 1, "year": 2040, "hour": 4, "period": "morning"}}
     if service == "decor":
         p.update(gender="Male", house="Villa")
+    if pkg in {"decor_hospital", "decor_hospital_special"}:
+        p.update(address="", house=None, hospital_name="Hemen Hospital", hospital_address="Bole, Addis Ababa",
+                 decoration_for="Before delivery", hospital_permission="Pending")
     p.update(kw); return p
 
 
@@ -91,6 +94,7 @@ def test_static_app_served(client):
 
 
 @pytest.mark.parametrize("svc,pkg,prefix", [("decor", "decor_deluxe", "DEC"),
+                                            ("decor", "decor_hospital", "DEC"),
                                             ("decor", "decor_hospital_special", "DEC"), ("limo", "limo_royal", "LIMO"),
                                             ("photo", "videography", "PHOTO"), ("photo", "photo_digital", "PHOTO")])
 def test_booking_each_service(client, svc, pkg, prefix):
@@ -98,6 +102,31 @@ def test_booking_each_service(client, svc, pkg, prefix):
     assert r.status_code == 200, r.text
     j = r.json()
     assert j["ref"].startswith(prefix) and j["deposit"] == round(j["price"] / 2) and j["pdf_sent"] is True
+
+
+@pytest.mark.parametrize("permission", ["Yes", "No", "Pending"])
+def test_hospital_permission_answers_are_accepted_and_included(permission):
+    p = payload(pkg="decor_hospital_special", hospital_permission=permission)
+    clean = bookings.parse_and_validate(json.dumps(p))
+    record = bookings.build_record(clean, {"id": 42, "username": "abebe"})
+    summary = notify.admin_text(record)
+    assert record["values"]["hospital_permission"] == permission
+    assert "Hospital Name: Hemen Hospital" in summary
+    assert "Hospital Address: Bole, Addis Ababa" in summary
+    assert f"Hospital Permission Confirmed: {permission}" in summary
+    assert all("House Type" not in str(row) and "Telegram" not in str(row) for row in record["form"]["admin_rows"])
+
+
+@pytest.mark.parametrize("field", ["hospital_name", "hospital_address", "decoration_for", "hospital_permission", "gender"])
+def test_hospital_booking_requires_valid_hospital_answers(client, field):
+    p = payload(pkg="decor_hospital")
+    if field == "gender":
+        p[field] = "NotSure"
+    else:
+        p[field] = ""
+    response = post(client, p)
+    assert response.status_code == 422
+    assert field in response.json()["errors"]
 
 
 def test_duplicate_submit_is_not_resent(client):

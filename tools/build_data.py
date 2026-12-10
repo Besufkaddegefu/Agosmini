@@ -69,19 +69,42 @@ FORMS = {
         "fields": [
             NAME,
             {"id": "gender", "type": "choice", "label": L("Gender of the Newborn", "የሕፃኑ ጾታ"),
+             "label_by_variant": {"hospital": L("Is it a boy or a girl?", "ወንድ ነው ወይስ ሴት?")},
              "options": [{"v": "Male", "en": "Male", "am": "ወንድ"}, {"v": "Female", "en": "Female", "am": "ሴት"},
-                         {"v": "NotSure", "en": "Not Sure", "am": "እርግጠኛ አይደለሁም"}]},
-            {"id": "phone", "type": "phone", "label": L("Client Phone Number", "የደንበኛ ስልክ ቁጥር")},
+                         {"v": "NotSure", "en": "Not Sure", "am": "እርግጠኛ አይደለሁም"}],
+             "options_by_variant": {"hospital": [
+                 {"v": "Male", "en": "Boy", "am": "ወንድ"}, {"v": "Female", "en": "Girl", "am": "ሴት"}]}},
+            {"id": "phone", "type": "phone", "label": L("Client Phone Number", "የደንበኛ ስልክ ቁጥር"),
+             "label_by_variant": {"hospital": L("Phone Number", "ስልክ ቁጥር")}},
             USERNAME,
-            {"id": "alt_phone", "type": "phone", "optional": True, "label": L("Alternative Phone Number", "አማራጭ የስልክ ቁጥር")},
+            {"id": "alt_phone", "type": "phone", "optional": True, "label": L("Alternative Phone Number", "አማራጭ የስልክ ቁጥር"),
+             "label_by_variant": {"hospital": L("Additional Phone Number (if possible)", "ተጨማሪ ስልክ ቁጥር (ከተቻለ)")}},
             {"id": "address", "type": "textarea", "label": L("House Address for Decor Setup", "ዲኮር የሚሰራበት የቤት አድራሻ")},
             {"id": "house", "type": "choice", "label": L("House Type", "የቤት አይነት"),
              "options": [{"v": "Villa", "en": "Villa", "am": "ቪላ"}, {"v": "Apartment", "en": "Apartment", "am": "አፓርትመንት"},
                          {"v": "Condominium", "en": "Condominium", "am": "ኮንዶሚየም"},
                          {"v": "G+1", "en": "G+1", "am": "G+1"}, {"v": "G+2", "en": "G+2", "am": "G+2"}]},
-            PKG("Select your preferred Decor Package", "የሚፈልጉትን የዲኮር ፓኬጅ ይምረጡ"),
+            {**PKG("Select your preferred Decor Package", "የሚፈልጉትን የዲኮር ፓኬጅ ይምረጡ"),
+             "label_by_variant": {"hospital": L("Chosen Hospital Package", "የተመረጠው የሆስፒታል ፓኬጅ")}},
             {"id": "date", "type": "datetime", "hint": DATE_HINT,
-             "label": L("Preferred Date & Time for the Decor setup", "ዲኮሩን የሚፈልጉበት ቀን እና ሰአት")},
+             "label": L("Preferred Date & Time for the Decor setup", "ዲኮሩን የሚፈልጉበት ቀን እና ሰአት"),
+             "label_by_variant": {"hospital": L("Expected Delivery Date / Date of Hospital Stay & Time",
+                                                "የሚጠበቀው የወሊድ ቀን / የሆስፒታል ቆይታ ቀን እና ሰዓት")}},
+            {"id": "decoration_for", "type": "choice",
+             "label": L("Is the decoration for", "ዲኮሩ ለምን ጊዜ ነው?"),
+             "options": [{"v": "Before delivery", "en": "Before delivery", "am": "ከወሊድ በፊት"},
+                         {"v": "After delivery", "en": "After delivery", "am": "ከወሊድ በኋላ"},
+                         {"v": "Surprise decoration", "en": "Surprise decoration", "am": "የድንገተኛ ዲኮር"}]},
+            {"id": "hospital_name", "type": "text",
+             "label": L("Hospital Name", "የሆስፒታሉ ስም"), "max_length": 120},
+            {"id": "hospital_address", "type": "textarea",
+             "label": L("Hospital Address", "የሆስፒታሉ አድራሻ"), "max_length": 400},
+            {"id": "hospital_permission", "type": "choice",
+             "label": L("Have you confirmed that room decoration is permitted by the hospital?",
+                        "ሆስፒታሉ የክፍል ዲኮር እንዲደረግ ፈቃድ መስጠቱን አረጋግጠዋል?"),
+             "options": [{"v": "Yes", "en": "Yes", "am": "አዎ"},
+                         {"v": "No", "en": "No", "am": "አይ"},
+                         {"v": "Pending", "en": "Pending", "am": "በመጠባበቅ ላይ"}]},
         ],
         "steps": [["name", "gender", "phone", "username", "alt_phone"], ["address", "house", "package", "date"]],
         "admin_rows": [
@@ -94,6 +117,33 @@ FORMS = {
                                        ["Telegram Username", "username"], ["Alternative Contact Number", "alt_phone"]]],
             ["2. SERVICE DETAILS", [["Selected Package", "package"], ["Service Address", "address"], ["House Type", "house"],
                                     ["Preferred Date & Time", "date"]]]],
+        "variants": {
+            "hospital": {
+                "package_ids": ["decor_hospital", "decor_hospital_special"],
+                "steps": [
+                    ["name", "phone", "alt_phone", "gender"],
+                    ["date", "package", "decoration_for", "hospital_name", "hospital_address",
+                     "hospital_permission"]
+                ],
+                "admin_rows": [
+                    ["1. CLIENT INFORMATION", [["Full Name", "name"], ["Baby Gender", "gender"],
+                                               ["Primary Contact", "phone"], ["Additional Contact", "alt_phone"]]],
+                    ["2. HOSPITAL SERVICE DETAILS", [["Package", "package"], ["Expected Delivery / Hospital Stay", "date"],
+                                                     ["Decoration For", "decoration_for"], ["Hospital Name", "hospital_name"],
+                                                     ["Hospital Address", "hospital_address"],
+                                                     ["Hospital Permission Confirmed", "hospital_permission"]]]
+                ],
+                "pdf_rows": [
+                    ["1. CLIENT INFORMATION", [["Full Name", "name"], ["Gender of Newborn", "gender"],
+                                               ["Primary Contact Number", "phone"], ["Additional Contact Number", "alt_phone"]]],
+                    ["2. HOSPITAL SERVICE DETAILS", [["Selected Hospital Package", "package"],
+                                                     ["Expected Delivery / Hospital Stay Date & Time", "date"],
+                                                     ["Decoration For", "decoration_for"], ["Hospital Name", "hospital_name"],
+                                                     ["Hospital Address", "hospital_address"],
+                                                     ["Hospital Permission Confirmed", "hospital_permission"]]]
+                ]
+            }
+        },
     },
     "limo": {
         "prefix": "LIMO", "icon": "🚗", "title": L("Limousine Booking", "ሊሙዚን ማዘዣ"),

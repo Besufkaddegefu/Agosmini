@@ -28,13 +28,17 @@ class BookingIn(BaseModel):
     phone: str
     username: str = ""
     alt_phone: str = ""
-    address: str = Field(min_length=3, max_length=400)
+    address: str = Field(default="", max_length=400)
     gender: Optional[str] = None
     house: Optional[str] = None
+    hospital_name: str = Field(default="", max_length=120)
+    hospital_address: str = Field(default="", max_length=400)
+    decoration_for: Optional[str] = None
+    hospital_permission: Optional[str] = None
     date: DateIn
     lang: Literal["en", "am"] = "en"
 
-    @field_validator("name", "address", mode="before")
+    @field_validator("name", "address", "hospital_name", "hospital_address", mode="before")
     @classmethod
     def _squash(cls, v):
         return " ".join(v.split()) if isinstance(v, str) else v
@@ -69,6 +73,13 @@ def today_addis():
     return datetime.now(TZ).date()
 
 
+def _form_variant(form: dict, package_id: str):
+    for name, variant in form.get("variants", {}).items():
+        if package_id in variant["package_ids"]:
+            return name, variant
+    return None, None
+
+
 def parse_and_validate(payload_json: str) -> dict:
     """Return a clean booking dict or raise BookingError({field: code})."""
     try:
@@ -81,6 +92,10 @@ def parse_and_validate(payload_json: str) -> dict:
 
     if not pkg or pkg["service"] != b.service:
         errors["package"] = "invalid"
+    variant_name, variant = _form_variant(form, b.package)
+    steps = variant["steps"] if variant else form["steps"]
+    fields = {f["id"]: f for f in form["fields"]}
+    active_ids = {field_id for step in steps for field_id in step}
     phone = ""
     try:
         phone = normalize_phone(b.phone)
@@ -97,9 +112,17 @@ def parse_and_validate(payload_json: str) -> dict:
         username = normalize_username(b.username)
     except ValueError:
         errors["username"] = "invalid"
-    for f in form["fields"]:
-        if f["type"] == "choice" and getattr(b, f["id"], None) not in {o["v"] for o in f["options"]}:
-            errors[f["id"]] = "invalid"
+    for field_id in active_ids:
+        field = fields[field_id]
+        value = getattr(b, field_id, None)
+        if field["type"] == "choice":
+            options = field.get("options_by_variant", {}).get(variant_name, field.get("options", []))
+            if value not in {option["v"] for option in options}:
+                errors[field_id] = "invalid"
+        elif field["type"] in {"text", "textarea"} and not field.get("optional"):
+            minimum = 3 if field["type"] == "textarea" else 2
+            if not isinstance(value, str) or len(value.strip()) < minimum:
+                errors[field_id] = "invalid"
 
     d, gc = b.date, None
     if not ethcal.valid(d.year, d.month, d.day):
@@ -116,6 +139,8 @@ def parse_and_validate(payload_json: str) -> dict:
         "service": b.service, "package_id": pkg["id"], "lang": b.lang,
         "name": b.name, "phone": phone, "alt_phone": alt, "username": username,
         "address": b.address, "gender": b.gender, "house": b.house,
+        "hospital_name": b.hospital_name, "hospital_address": b.hospital_address,
+        "decoration_for": b.decoration_for, "hospital_permission": b.hospital_permission,
         "date_text": f"{d.day:02d}/{d.month:02d}/{d.year}, {per_en} {d.hour}:00",
         "date_text_am": f"{d.day:02d}/{d.month:02d}/{d.year}, {per_am} {d.hour}፡00",
         "date_gc": gc.strftime("%d %b %Y"),
@@ -127,6 +152,9 @@ def build_record(clean: dict, user: dict, now: datetime | None = None) -> dict:
     now = now or datetime.now(TZ)
     form = catalog.forms()[clean["service"]]
     pkg = catalog.packages()[clean["package_id"]]
+    _, variant = _form_variant(form, clean["package_id"])
+    if variant:
+        form = {**form, "admin_rows": variant["admin_rows"], "pdf_rows": variant["pdf_rows"]}
     price = pkg["price"]
     dep = catalog.deposit(price)
     tg_name = f"@{user['username']}" if user.get("username") else "-"
@@ -135,6 +163,10 @@ def build_record(clean: dict, user: dict, now: datetime | None = None) -> dict:
         "name": clean["name"], "phone": clean["phone"], "alt_phone": clean["alt_phone"] or "-",
         "username": clean["username"] or tg_name,
         "address": clean["address"], "gender": gender, "house": clean["house"] or "-",
+        "hospital_name": clean["hospital_name"] or "-",
+        "hospital_address": clean["hospital_address"] or "-",
+        "decoration_for": clean["decoration_for"] or "-",
+        "hospital_permission": clean["hospital_permission"] or "-",
         "package": f"{pkg['title']['en']} ({catalog.money(price)})",
         "date": f"{clean['date_text']}  (Gregorian: {clean['date_gc']})",
     }
