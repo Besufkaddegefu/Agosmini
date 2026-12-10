@@ -78,4 +78,4 @@ async def configure(app: Application) -> None:
     await app.bot.set_webhook(url=f"{config.PUBLIC_BASE_URL}/{config.WEBHOOK_PATH}",
                               secret_token=config.WEBHOOK_SECRET_TOKEN,
                               allowed_updates=["message", "callback_query"], drop_pending_updates=True)
-    await app.bot.set_chat_menu_button(menu_button=MenuButtonWebApp(text="Book / ያዝዙ", web_app=WebAppInfo(webapp_url())))
+    await app.bot.set_chat_menu_button(menu_button=MenuButtonWebApp(text="Book Now / አሁን ይዘዙ", web_app=WebAppInfo(webapp_url())))
