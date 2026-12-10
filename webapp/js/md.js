@@ -33,14 +33,13 @@ export function renderMd(text) {
   return out.join("");
 }
 
-// First bullet lines of a package text (verbatim) for the card preview.
+// Feature headings for the package card preview; paragraphs stay on the details screen.
 export function previewBullets(text, max = 4) {
   const out = [];
   let started = false;
   for (const l of String(text).split("\n")) {
     const m = l.match(/^\s*•\s*(.+)$/);
     if (m) { started = true; out.push(m[1].replace(/\*/g, "")); if (out.length >= max) break; }
-    else if (started) break;
   }
   return out;
 }

@@ -47,8 +47,21 @@ def test_requires_telegram_auth(client):
 
 def test_config_has_everything(client):
     j = client.get("/api/config", headers=H).json()
-    assert len(j["packages"]) == 12 and set(j["forms"]) == {"decor", "limo", "photo"}
+    assert len(j["packages"]) == 13 and set(j["forms"]) == {"decor", "limo", "photo"}
     prices = {p["id"]: p["price"] for p in j["packages"]}
+    assert prices["decor_hospital"] == 10000
+    assert prices["decor_hospital_special"] == 15000
+    hospital = next(p for p in j["packages"] if p["id"] == "decor_hospital")
+    hospital_special = next(p for p in j["packages"] if p["id"] == "decor_hospital_special")
+    assert hospital["title"]["en"] == "Hospital Decoration"
+    assert hospital_special["title"]["en"] == "Special Hospital Decoration"
+    assert "Beautiful and unique balloon arrangements" in hospital["text"]["en"]
+    assert "Natural flower petals elegantly arranged" in hospital["text"]["en"]
+    assert "ለየት ያሉ እና ብዙ ቦታ ያልተለመዱ ፊኛዎች" in hospital["text"]["am"]
+    assert "በሂልየም ጋዝ የተሞሉ ፊኛዎች" in hospital_special["text"]["am"]
+    special_home = next(p for p in j["packages"] if p["id"] == "decor_special")
+    assert "ፕሮግራሙን በማራኪ ሁኔታ" in special_home["text"]["am"]
+    assert "wedding seasons" in next(p for p in j["packages"] if p["id"] == "limo_special")["text"]["en"]
     assert prices["decor_special"] == 48000
     assert prices["limo_grand"] == 35000
     assert prices["limo_special"] == 45000
@@ -77,7 +90,8 @@ def test_static_app_served(client):
     assert client.get("/app/js/app.js").status_code == 200 and client.get("/health").json() == {"ok": True}
 
 
-@pytest.mark.parametrize("svc,pkg,prefix", [("decor", "decor_deluxe", "DEC"), ("limo", "limo_royal", "LIMO"),
+@pytest.mark.parametrize("svc,pkg,prefix", [("decor", "decor_deluxe", "DEC"),
+                                            ("decor", "decor_hospital_special", "DEC"), ("limo", "limo_royal", "LIMO"),
                                             ("photo", "videography", "PHOTO"), ("photo", "photo_digital", "PHOTO")])
 def test_booking_each_service(client, svc, pkg, prefix):
     r = post(client, payload(svc, pkg))

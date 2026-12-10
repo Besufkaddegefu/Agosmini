@@ -5,7 +5,8 @@ Put media in the folder whose name exactly matches the package `id` in
 
 | Folder | Service | Package |
 |---|---|---|
-| `decor_hospital` | Decor | Special Hospital Decoration |
+| `decor_hospital` | Decor | Hospital Decoration |
+| `decor_hospital_special` | Decor | Special Hospital Decoration |
 | `decor_basic` | Decor | Home Decor |
 | `decor_deluxe` | Decor | Medium Home Decor |
 | `decor_premium` | Decor | Premium Home Decor |
