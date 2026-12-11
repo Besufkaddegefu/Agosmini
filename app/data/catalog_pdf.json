@@ -51,13 +51,13 @@
     "media": {
       "images": [
         {
-          "src": "/app/assets/media/decor_basic/01.webp",
+          "src": "/app/assets/media/decor_hospital_special/01.webp",
           "alt": {"en": "Previous special hospital decoration service", "am": "ቀደም ሲል የተሰራ እስፔሻል የሆስፒታል ዲኮር አገልግሎት"}
         }
       ],
       "videos": [
         {
-          "src": "/app/assets/media/decor_basic/04.webp",
+          "src": "/app/assets/media/decor_hospital_special/01.webp",
           "alt": {"en": "Previous special hospital decoration service", "am": "ቀደም ሲል የተሰራ እስፔሻል የሆስፒታል ዲኮር አገልግሎት"}
         }
       ]
@@ -78,14 +78,7 @@
     "links": [],
     "media": {
       "images": [
-        {
-          "src": "/app/assets/media/decor_basic/01.webp",
-          "alt": {"en": "Previous home decoration service", "am": "ቀደም ሲል የተሰራ የቤት ዲኮር አገልግሎት"}
-        },
-        {
-          "src": "/app/assets/media/decor_basic/02.webp",
-          "alt": {"en": "Previous home decoration service", "am": "ቀደም ሲል የተሰራ የቤት ዲኮር አገልግሎት"}
-        },
+        
         {
           "src": "/app/assets/media/decor_basic/03.webp",
           "alt": {"en": "Previous home decoration service", "am": "ቀደም ሲል የተሰራ የቤት ዲኮር አገልግሎት"}
@@ -158,14 +151,7 @@
     "links": [],
     "media": {
       "images": [
-        {
-          "src": "/app/assets/media/decor_deluxe/01.webp",
-          "alt": {"en": "Previous home decoration service", "am": "ቀደም ሲል የተሰራ የቤት ዲኮር አገልግሎት"}
-        },
-        {
-          "src": "/app/assets/media/decor_deluxe/02.webp",
-          "alt": {"en": "Previous home decoration service", "am": "ቀደም ሲል የተሰራ የቤት ዲኮር አገልግሎት"}
-        },
+        
         {
           "src": "/app/assets/media/decor_deluxe/03.webp",
           "alt": {"en": "Previous home decoration service", "am": "ቀደም ሲል የተሰራ የቤት ዲኮር አገልግሎት"}
@@ -238,10 +224,7 @@
     "links": [],
     "media": {
       "images": [
-        {
-          "src": "/app/assets/media/decor_premium/01.webp",
-          "alt": {"en": "Previous home decoration service", "am": "ቀደም ሲል የተሰራ የቤት ዲኮር አገልግሎት"}
-        },
+        
         {
           "src": "/app/assets/media/decor_premium/02.webp",
           "alt": {"en": "Previous home decoration service", "am": "ቀደም ሲል የተሰራ የቤት ዲኮር አገልግሎት"}
