@@ -456,6 +456,18 @@
         {
           "src": "/app/assets/media/photo_digital/02.webp",
           "alt": {"en": "Previous digital photography service", "am": "ቀደም ሲል የተሰራ የዲጂታል ፎቶግራፍ አገልግሎት"}
+        },
+        {
+          "src": "/app/assets/media/photo_digital/03.webp",
+          "alt": {"en": "Previous digital photography service", "am": "ቀደም ሲል የተሰራ የዲጂታል ፎቶግራፍ አገልግሎት"}
+        },
+        {
+          "src": "/app/assets/media/photo_digital/04.webp",
+          "alt": {"en": "Previous digital photography service", "am": "ቀደም ሲል የተሰራ የዲጂታል ፎቶግራፍ አገልግሎት"}
+        },
+        {
+          "src": "/app/assets/media/photo_digital/05.webp",
+          "alt": {"en": "Previous digital photography service", "am": "ቀደም ሲል የተሰራ የዲጂታል ፎቶግራፍ አገልግሎት"}
         }
       ],
       "videos": [
@@ -487,6 +499,18 @@
         },
         {
           "src": "/app/assets/media/photo_standard/02.webp",
+          "alt": {"en": "Previous standard photography service", "am": "ቀደም ሲል የተሰራ የስታንዳርድ ፎቶግራፍ አገልግሎት"}
+        },
+        {
+          "src": "/app/assets/media/photo_standard/03.webp",
+          "alt": {"en": "Previous standard photography service", "am": "ቀደም ሲል የተሰራ የስታንዳርድ ፎቶግራፍ አገልግሎት"}
+        },
+        {
+          "src": "/app/assets/media/photo_standard/04.webp",
+          "alt": {"en": "Previous standard photography service", "am": "ቀደም ሲል የተሰራ የስታንዳርድ ፎቶግራፍ አገልግሎት"}
+        },
+        {
+          "src": "/app/assets/media/photo_standard/05.webp",
           "alt": {"en": "Previous standard photography service", "am": "ቀደም ሲል የተሰራ የስታንዳርድ ፎቶግራፍ አገልግሎት"}
         }
       ],
@@ -520,6 +544,18 @@
         {
           "src": "/app/assets/media/photo_premium/02.webp",
           "alt": {"en": "Previous premium photography service", "am": "ቀደም ሲል የተሰራ የፕሪሚየም ፎቶግራፍ አገልግሎት"}
+        },
+        {
+          "src": "/app/assets/media/photo_premium/03.webp",
+          "alt": {"en": "Previous premium photography service", "am": "ቀደም ሲል የተሰራ የፕሪሚየም ፎቶግራፍ አገልግሎት"}
+        },
+        {
+          "src": "/app/assets/media/photo_premium/04.webp",
+          "alt": {"en": "Previous premium photography service", "am": "ቀደም ሲል የተሰራ የፕሪሚየም ፎቶግራፍ አገልግሎት"}
+        },
+        {
+          "src": "/app/assets/media/photo_premium/05.webp",
+          "alt": {"en": "Previous premium photography service", "am": "ቀደም ሲል የተሰራ የፕሪሚየም ፎቶግራፍ አገልግሎት"}
         }
       ],
       "videos": [
@@ -551,6 +587,18 @@
         },
         {
           "src": "/app/assets/media/videography/02.webp",
+          "alt": {"en": "Previous videography service", "am": "ቀደም ሲል የተሰራ የቪዲዮግራፊ አገልግሎት"}
+        },
+        {
+          "src": "/app/assets/media/videography/03.webp",
+          "alt": {"en": "Previous videography service", "am": "ቀደም ሲል የተሰራ የቪዲዮግራፊ አገልግሎት"}
+        },
+        {
+          "src": "/app/assets/media/videography/04.webp",
+          "alt": {"en": "Previous videography service", "am": "ቀደም ሲል የተሰራ የቪዲዮግራፊ አገልግሎት"}
+        },
+        {
+          "src": "/app/assets/media/videography/05.webp",
           "alt": {"en": "Previous videography service", "am": "ቀደም ሲል የተሰራ የቪዲዮግራፊ አገልግሎት"}
         }
       ],
