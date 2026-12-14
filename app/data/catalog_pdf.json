@@ -494,11 +494,11 @@
     "media": {
       "images": [
         {
-          "src": "/app/assets/media/photo_standard/01.webp",
+          "src": "/app/assets/media/photo_standard/02.webp",
           "alt": {"en": "Previous standard photography service", "am": "ቀደም ሲል የተሰራ የስታንዳርድ ፎቶግራፍ አገልግሎት"}
         },
         {
-          "src": "/app/assets/media/photo_standard/02.webp",
+          "src": "/app/assets/media/photo_standard/01.webp",
           "alt": {"en": "Previous standard photography service", "am": "ቀደም ሲል የተሰራ የስታንዳርድ ፎቶግራፍ አገልግሎት"}
         },
         {
@@ -538,7 +538,7 @@
     "media": {
       "images": [
         {
-          "src": "/app/assets/media/photo_premium/01.webp",
+          "src": "/app/assets/media/photo_premium/03.webp",
           "alt": {"en": "Previous premium photography service", "am": "ቀደም ሲል የተሰራ የፕሪሚየም ፎቶግራፍ አገልግሎት"}
         },
         {
@@ -546,7 +546,7 @@
           "alt": {"en": "Previous premium photography service", "am": "ቀደም ሲል የተሰራ የፕሪሚየም ፎቶግራፍ አገልግሎት"}
         },
         {
-          "src": "/app/assets/media/photo_premium/03.webp",
+          "src": "/app/assets/media/photo_premium/01.webp",
           "alt": {"en": "Previous premium photography service", "am": "ቀደም ሲል የተሰራ የፕሪሚየም ፎቶግራፍ አገልግሎት"}
         },
         {
@@ -582,7 +582,7 @@
     "media": {
       "images": [
         {
-          "src": "/app/assets/media/videography/01.webp",
+          "src": "/app/assets/media/videography/05.webp",
           "alt": {"en": "Previous videography service", "am": "ቀደም ሲል የተሰራ የቪዲዮግራፊ አገልግሎት"}
         },
         {
@@ -598,7 +598,7 @@
           "alt": {"en": "Previous videography service", "am": "ቀደም ሲል የተሰራ የቪዲዮግራፊ አገልግሎት"}
         },
         {
-          "src": "/app/assets/media/videography/05.webp",
+          "src": "/app/assets/media/videography/01.webp",
           "alt": {"en": "Previous videography service", "am": "ቀደም ሲል የተሰራ የቪዲዮግራፊ አገልግሎት"}
         }
       ],
